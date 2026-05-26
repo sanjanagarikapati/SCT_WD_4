@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="A premium, glassmorphism-themed task manager and to-do application with custom lists, priorities, sorting, search, and dynamic analytics.">
+    <title>AeroTask // Modern Task Workspace</title>
+    
+    <!-- Google Fonts: Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="styles.css">
+    
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <span class="logo-accent">Aero</span>Task
+                </div>
+                <button id="sidebar-close-btn" class="icon-btn mobile-only" aria-label="Close sidebar">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+
+            <!-- Stats Module -->
+            <div class="stats-container">
+                <div class="progress-ring-wrapper">
+                    <svg class="progress-ring" width="120" height="120">
+                        <circle class="progress-ring-bg" stroke="var(--bg-card-border)" stroke-width="8" fill="transparent" r="50" cx="60" cy="60" />
+                        <circle class="progress-ring-bar" stroke="var(--primary)" stroke-width="8" fill="transparent" r="50" cx="60" cy="60" />
+                    </svg>
+                    <div class="progress-ring-text">
+                        <span id="completion-percentage">0%</span>
+                        <span class="progress-ring-sub">Done</span>
+                    </div>
+                </div>
+                <div class="stats-text">
+                    <p id="stats-summary">No active tasks</p>
+                </div>
+            </div>
+
+            <!-- Quick Filters Nav -->
+            <nav class="sidebar-nav">
+                <div class="nav-section-title">Views</div>
+                <ul class="nav-list">
+                    <li class="nav-item active" id="filter-all" data-filter="all">
+                        <i data-lucide="layers" class="nav-icon"></i>
+                        <span>All Tasks</span>
+                        <span class="badge" id="badge-all">0</span>
+                    </li>
+                    <li class="nav-item" id="filter-today" data-filter="today">
+                        <i data-lucide="calendar" class="nav-icon"></i>
+                        <span>Today</span>
+                        <span class="badge" id="badge-today">0</span>
+                    </li>
+                    <li class="nav-item" id="filter-upcoming" data-filter="upcoming">
+                        <i data-lucide="calendar-days" class="nav-icon"></i>
+                        <span>Upcoming</span>
+                        <span class="badge" id="badge-upcoming">0</span>
+                    </li>
+                    <li class="nav-item" id="filter-completed" data-filter="completed">
+                        <i data-lucide="check-circle" class="nav-icon"></i>
+                        <span>Completed</span>
+                        <span class="badge" id="badge-completed">0</span>
+                    </li>
+                    <li class="nav-item" id="filter-overdue" data-filter="overdue">
+                        <i data-lucide="alert-triangle" class="nav-icon text-error"></i>
+                        <span class="text-error font-medium">Overdue</span>
+                        <span class="badge badge-error" id="badge-overdue">0</span>
+                    </li>
+                </ul>
+            </nav>
+
+            <!-- Custom Lists Section -->
+            <div class="custom-lists-section">
+                <div class="nav-section-title">
+                    <span>My Lists</span>
+                </div>
+                
+                <ul class="nav-list" id="custom-lists-container">
+                    <!-- Dynamic lists injected here -->
+                </ul>
+
+                <!-- Add List Box -->
+                <form id="add-list-form" class="add-list-form">
+                    <input type="text" id="new-list-input" placeholder="Create new list..." required maxlength="20" aria-label="New list name">
+                    <button type="submit" class="icon-btn-accent" aria-label="Create list">
+                        <i data-lucide="plus"></i>
+                    </button>
+                </form>
+            </div>
+        </aside>
+
+        <!-- Main Workspace Area -->
+        <main class="main-workspace">
+            <header class="workspace-header">
+                <!-- Mobile menu toggle -->
+                <button id="sidebar-toggle-btn" class="icon-btn mobile-only" aria-label="Open sidebar">
+                    <i data-lucide="menu"></i>
+                </button>
+
+                <div class="search-bar">
+                    <i data-lucide="search" class="search-icon"></i>
+                    <input type="text" id="search-input" placeholder="Search tasks, descriptions..." aria-label="Search tasks">
+                </div>
+
+                <div class="header-actions">
+                    <div class="select-wrapper">
+                        <select id="sort-select" aria-label="Sort tasks">
+                            <option value="dueDate">Sort: Due Date</option>
+                            <option value="priority">Sort: Priority</option>
+                            <option value="title">Sort: Alphabetical</option>
+                            <option value="createdAt">Sort: Date Created</option>
+                        </select>
+                        <i data-lucide="chevron-down" class="select-arrow"></i>
+                    </div>
+
+                    <button id="theme-toggle-btn" class="theme-toggle-btn icon-btn" aria-label="Toggle theme">
+                        <i data-lucide="sun" class="sun-icon"></i>
+                        <i data-lucide="moon" class="moon-icon"></i>
+                    </button>
+                </div>
+            </header>
+
+            <section class="workspace-content">
+                <div class="content-header">
+                    <div class="title-area">
+                        <h1 id="current-list-title" class="current-list-title">All Tasks</h1>
+                        <p id="current-list-desc" class="current-list-desc">Manage your workspace priorities</p>
+                    </div>
+                    <button id="add-task-trigger-btn" class="btn btn-primary">
+                        <i data-lucide="plus-circle"></i>
+                        <span>New Task</span>
+                    </button>
+                </div>
+
+                <!-- Empty State -->
+                <div id="empty-state" class="empty-state hidden">
+                    <div class="empty-illustration">
+                        <!-- Custom SVG illustration of a completed list -->
+                        <svg viewBox="0 0 200 200" width="160" height="160">
+                            <rect x="50" y="40" width="100" height="130" rx="16" fill="var(--bg-card)" stroke="var(--bg-card-border)" stroke-width="4"/>
+                            <rect x="75" y="25" width="50" height="20" rx="6" fill="var(--primary)" />
+                            <line x1="80" y1="80" x2="130" y2="80" stroke="var(--text-muted)" stroke-width="4" stroke-linecap="round" />
+                            <line x1="80" y1="105" x2="120" y2="105" stroke="var(--text-muted)" stroke-width="4" stroke-linecap="round" />
+                            <line x1="80" y1="130" x2="110" y2="130" stroke="var(--text-muted)" stroke-width="4" stroke-linecap="round" />
+                            <circle cx="68" cy="80" r="5" fill="var(--primary)" />
+                            <circle cx="68" cy="105" r="5" fill="var(--primary)" />
+                            <circle cx="68" cy="130" r="5" fill="var(--primary)" />
+                        </svg>
+                    </div>
+                    <h2>All caught up!</h2>
+                    <p>No tasks found in this view. Enjoy your free time or add a new task to get started.</p>
+                </div>
+
+                <!-- Task List Container -->
+                <div id="tasks-container" class="tasks-container">
+                    <!-- Tasks will be injected dynamically -->
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Task Form Modal -->
+    <div id="task-modal" class="modal-overlay hidden">
+        <div class="modal-container">
+            <div class="modal-header">
+                <h3 id="modal-title">Create Task</h3>
+                <button id="modal-close-btn" class="icon-btn" aria-label="Close modal">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+            
+            <form id="task-form" class="task-form">
+                <input type="hidden" id="task-id">
+                
+                <div class="form-group">
+                    <label for="task-title-input">Task Title</label>
+                    <input type="text" id="task-title-input" required placeholder="What needs to be done?" maxlength="80">
+                </div>
+
+                <div class="form-group">
+                    <label for="task-desc-input">Description (Optional)</label>
+                    <textarea id="task-desc-input" placeholder="Add some details..." rows="3" maxlength="250"></textarea>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="task-date-input">Due Date</label>
+                        <input type="date" id="task-date-input">
+                    </div>
+                    <div class="form-group">
+                        <label for="task-time-input">Due Time</label>
+                        <input type="time" id="task-time-input">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="task-list-select">List</label>
+                        <div class="select-wrapper">
+                            <select id="task-list-select">
+                                <option value="general">General</option>
+                            </select>
+                            <i data-lucide="chevron-down" class="select-arrow"></i>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Priority</label>
+                        <div class="priority-selector">
+                            <input type="radio" id="prio-low" name="priority" value="low" checked>
+                            <label for="prio-low" class="prio-badge prio-low">Low</label>
+                            
+                            <input type="radio" id="prio-medium" name="priority" value="medium">
+                            <label for="prio-medium" class="prio-badge prio-medium">Medium</label>
+                            
+                            <input type="radio" id="prio-high" name="priority" value="high">
+                            <label for="prio-high" class="prio-badge prio-high">High</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" id="task-cancel-btn" class="btn btn-secondary">Cancel</button>
+                    <button type="submit" id="task-save-btn" class="btn btn-primary">Save Task</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Main JavaScript Logic -->
+    <script src="app.js"></script>
+</body>
+</html>
